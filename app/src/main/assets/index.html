@@ -207,6 +207,8 @@ body.dark .for2-table th{background:#263d59;color:#e6f0ff}
 .for2-nav .navicon{width:34px!important;height:34px!important;font-size:18px!important}
 @media(max-width:520px){.for2-table{font-size:11px}.for2-table th,.for2-table td{padding:6px 5px}.for2-table input{width:78px}.for2-nav span:last-child{font-size:8px!important}}
 
+
+.resin-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:18px}.resin-card{border:1px solid var(--line);border-radius:16px;padding:14px;background:var(--bg);min-width:0}.resin-card h3{margin:0 0 12px}.resin-mass{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-weight:bold}.resin-mass input,.resin-coef{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:9px;padding:9px;font:inherit;direction:ltr;text-align:center}.resin-mass input{width:125px}.resin-table{width:100%;border-collapse:collapse;font-size:12px}.resin-table th,.resin-table td{padding:8px 4px;border-bottom:1px solid var(--line);text-align:right}.resin-table th{color:var(--muted)}.resin-coef{width:70px;color:#17885e}.resin-out{direction:ltr;text-align:left;font-weight:bold;color:#d34b42;white-space:nowrap}.resin-total{margin-top:10px;padding:10px;background:var(--panel);border-radius:10px;display:flex;justify-content:space-between;font-weight:bold}.resin-reset{margin-top:10px;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:8px 12px;border-radius:9px;font:inherit}@media(max-width:700px){.resin-grid{grid-template-columns:1fr}.resin-table{font-size:11px}}
 </style></head>
 <body>
 <div class="status" aria-hidden="true"></div>
@@ -318,8 +320,16 @@ body.dark .for2-table th{background:#263d59;color:#e6f0ff}
   <div class="for2-tools"><button class="action" id="for2Reset" type="button">پاک‌کردن همه مقادیر</button><button class="action" id="for2Copy" type="button">کپی نتایج</button></div>
  </div>
 </section>
+
+<section id="resinKitchenPage" hidden class="calc-page">
+ <div class="calc-card" style="max-width:950px">
+  <div class="calc-head"><span class="calc-icon">🧪</span><div><h2>محاسبات Resin Kitchen</h2><p>محاسبه افزودنی‌های UF اشباع و MF با ضرایب قابل ویرایش و ذخیره خودکار</p></div></div>
+  <div id="resinKitchenCalculators" class="resin-grid"></div>
+  <p class="form-hint">مقدار افزودنی (kg) = وزن رزین (kg) × ضریب افزودنی (%) ÷ 100</p>
+ </div>
+</section>
 </main>
-<nav class="bottomnav"><button class="navitem active" data-page="foPage"><span class="navicon">▤</span><span>Fo%</span></button><button class="navitem" data-page="methPage"><span class="navicon">⚗</span><span>متانول</span></button><button class="navitem" data-page="formalinPage"><span class="navicon">🧪</span><span>تست فرمالین</span></button><button class="navitem" data-page="tankCalcPage"><span class="navicon">🛢️</span><span>تنظیم مخزن</span></button><button class="navitem for2-nav" data-page="for2Page"><span class="navicon">🧪</span><span>تست فشار</span></button></nav>
+<nav class="bottomnav"><button class="navitem active" data-page="foPage"><span class="navicon">▤</span><span>Fo%</span></button><button class="navitem" data-page="methPage"><span class="navicon">⚗</span><span>متانول</span></button><button class="navitem" data-page="formalinPage"><span class="navicon">🧪</span><span>تست فرمالین</span></button><button class="navitem" data-page="tankCalcPage"><span class="navicon">🛢️</span><span>تنظیم مخزن</span></button><button class="navitem for2-nav" data-page="for2Page"><span class="navicon">🧪</span><span>تست فشار</span></button><button class="navitem" data-page="resinKitchenPage"><span class="navicon">⚗️</span><span>Resin Kitchen</span></button></nav>
 <script>
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const shifts=[{id:'A',name:'شیفت A',time:'۰۷:۰۰ – ۱۵:۰۰'},{id:'B',name:'شیفت B',time:'۱۵:۰۰ – ۲۳:۰۰'},{id:'C',name:'شیفت C',time:'۲۳:۰۰ – ۰۷:۰۰'}];
@@ -466,7 +476,7 @@ let tcAgitateTimer;
 
 function restoreTheme(){$('#themeBtn').textContent=document.body.classList.contains('dark')?'☾':document.body.classList.contains('fantasy')?'✦':'☼'}
 function showPage(id){
-  ['foPage','methPage','formalinPage','tankCalcPage','for2Page'].forEach(pid=>{const el=$('#'+pid);if(el)el.hidden=pid!==id;});
+  ['foPage','methPage','formalinPage','tankCalcPage','for2Page','resinKitchenPage'].forEach(pid=>{const el=$('#'+pid);if(el)el.hidden=pid!==id;});
   $$('.navitem').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
   if(id==='methPage')calcMethanol();
 }
@@ -546,4 +556,15 @@ $('#methF').addEventListener('input',calcMethanol);$('#methD').addEventListener(
 $('#methReset').addEventListener('click',()=>{$('#methF').value='43.5';$('#methD').value='1.125';calcMethanol()});
 
 restoreTheme();load();calcMethanol();calcFormalin();calcTankSetting();
+
+const resinRecipes={uf:{title:'UF اشباع',mass:600,items:[['HARDENER AGENT',.2],['ANTIBLOCKING AGENT',.1],['WETTING AGENT',.2]]},mf:{title:'MF',mass:300,items:[['ANTIBLOCKING AGENT',.1],['PLASTICIZER',2],['ANTIFOAM',.1],['GLOSS',0],['HARDENER AGENT',.35],['COMI-AGENT',.3],['RELEASE',0],['ANTI-DUST AGENT',.1],['WETTING AGENT',0]]}};
+const resinCoefficients=JSON.parse(localStorage.getItem('resinKitchenCoefficients')||'{}');
+const resinMasses=JSON.parse(localStorage.getItem('resinKitchenMasses')||'{}');
+function renderResinKitchen(){
+ const host=$('#resinKitchenCalculators');if(!host)return;
+ host.innerHTML=Object.entries(resinRecipes).map(([id,r])=>`<section class="resin-card" data-resin="${id}"><h3>${r.title}</h3><label class="resin-mass">وزن رزین (kg) <input class="resin-mass-input" type="number" min="0" step="any" value="${resinMasses[id]??r.mass}"></label><table class="resin-table"><thead><tr><th>افزودنی</th><th>ضریب (%)</th><th>مقدار (kg)</th></tr></thead><tbody>${r.items.map(([n,d],i)=>`<tr><td>${n}</td><td><input class="resin-coef" type="number" min="0" step="any" data-i="${i}" value="${resinCoefficients[id+'-'+i]??d}"></td><td class="resin-out" data-out="${i}">—</td></tr>`).join('')}</tbody></table><div class="resin-total"><span>مجموع افزودنی‌ها</span><strong class="resin-total-value">— kg</strong></div><button class="resin-reset" type="button">بازگردانی ضرایب اولیه</button></section>`).join('');
+ host.querySelectorAll('.resin-card').forEach(card=>{const id=card.dataset.resin,r=resinRecipes[id],mass=card.querySelector('.resin-mass-input'),coefs=[...card.querySelectorAll('.resin-coef')];function calc(){const m=Number(mass.value);let total=0;coefs.forEach((inp,i)=>{const v=m*Number(inp.value)/100;card.querySelector('[data-out="'+i+'"]').textContent=fmt(v,3);total+=v;resinCoefficients[id+'-'+i]=inp.value});resinMasses[id]=mass.value;card.querySelector('.resin-total-value').textContent=fmt(total,3)+' kg';localStorage.setItem('resinKitchenCoefficients',JSON.stringify(resinCoefficients));localStorage.setItem('resinKitchenMasses',JSON.stringify(resinMasses))}mass.addEventListener('input',calc);coefs.forEach(x=>x.addEventListener('input',calc));card.querySelector('.resin-reset').addEventListener('click',()=>{coefs.forEach((x,i)=>x.value=r.items[i][1]);calc()});calc()});
+}
+renderResinKitchen();
+
 </script></body></html>
