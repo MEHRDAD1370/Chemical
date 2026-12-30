@@ -1,4 +1,4 @@
-package com.arianjalrang.formalin;
+package com.calc.formalin;
 
 import android.app.Activity;
 import android.os.Bundle;
@@ -56,15 +56,11 @@ public class MainActivity extends Activity {
     }
 
     private boolean handleUrl(String url) {
-        if (url.startsWith("file:///android_asset/") || url.startsWith("about:blank")) {
-            return false;
-        }
+        if (url.startsWith("file:///android_asset/") || url.startsWith("about:blank")) return false;
         if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("mailto:")) {
             try {
-                Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-                startActivity(intent);
-            } catch (Exception ignored) {
-            }
+                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+            } catch (Exception ignored) {}
             return true;
         }
         return true;
@@ -78,11 +74,8 @@ public class MainActivity extends Activity {
 
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
-        }
+        if (webView != null && webView.canGoBack()) webView.goBack();
+        else super.onBackPressed();
     }
 
     @Override
