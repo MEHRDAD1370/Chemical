@@ -1,90 +1,10 @@
 package com.calc.formalin;
-
-import android.app.Activity;
-import android.os.Bundle;
-import android.graphics.Color;
-import android.content.Intent;
-import android.net.Uri;
-import android.webkit.WebChromeClient;
-import android.webkit.WebResourceRequest;
-import android.webkit.WebSettings;
-import android.webkit.WebView;
-import android.webkit.WebViewClient;
-
+import android.app.Activity;import android.os.Bundle;import android.graphics.Color;import android.content.Intent;import android.net.Uri;import android.webkit.WebChromeClient;import android.webkit.WebResourceRequest;import android.webkit.WebSettings;import android.webkit.WebView;import android.webkit.WebViewClient;
 public class MainActivity extends Activity {
-    private WebView webView;
-
-    @Override
-    protected void onCreate(Bundle savedInstanceState) {
-        super.onCreate(savedInstanceState);
-        getWindow().setStatusBarColor(Color.rgb(24, 52, 93));
-        getWindow().setNavigationBarColor(Color.rgb(11, 31, 58));
-
-        webView = new WebView(this);
-        webView.setBackgroundColor(Color.rgb(245, 249, 255));
-        setContentView(webView);
-
-        WebSettings settings = webView.getSettings();
-        settings.setJavaScriptEnabled(true);
-        settings.setDomStorageEnabled(true);
-        settings.setDatabaseEnabled(true);
-        settings.setAllowFileAccess(true);
-        settings.setAllowContentAccess(true);
-        settings.setSupportZoom(false);
-        settings.setBuiltInZoomControls(false);
-        settings.setDisplayZoomControls(false);
-        settings.setLoadsImagesAutomatically(true);
-
-        webView.setWebChromeClient(new WebChromeClient());
-        webView.setWebViewClient(new WebViewClient() {
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
-                return handleUrl(request.getUrl().toString());
-            }
-
-            @Override
-            public boolean shouldOverrideUrlLoading(WebView view, String url) {
-                return handleUrl(url);
-            }
-        });
-
-        if (savedInstanceState != null) {
-            webView.restoreState(savedInstanceState);
-        } else {
-            webView.loadUrl("file:///android_asset/index.html");
-        }
-    }
-
-    private boolean handleUrl(String url) {
-        if (url.startsWith("file:///android_asset/") || url.startsWith("about:blank")) return false;
-        if (url.startsWith("http://") || url.startsWith("https://") || url.startsWith("mailto:")) {
-            try {
-                startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-            } catch (Exception ignored) {}
-            return true;
-        }
-        return true;
-    }
-
-    @Override
-    protected void onSaveInstanceState(Bundle outState) {
-        if (webView != null) webView.saveState(outState);
-        super.onSaveInstanceState(outState);
-    }
-
-    @Override
-    public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
-    }
-
-    @Override
-    protected void onDestroy() {
-        if (webView != null) {
-            webView.stopLoading();
-            webView.destroy();
-            webView = null;
-        }
-        super.onDestroy();
-    }
+ private WebView webView;
+ @Override public void onCreate(Bundle state){super.onCreate(state);getWindow().setStatusBarColor(Color.rgb(9,21,34));getWindow().setNavigationBarColor(Color.rgb(7,18,29));webView=new WebView(this);webView.setBackgroundColor(Color.rgb(9,21,34));setContentView(webView);WebSettings s=webView.getSettings();s.setJavaScriptEnabled(true);s.setDomStorageEnabled(true);s.setDatabaseEnabled(true);s.setAllowFileAccess(true);s.setAllowContentAccess(true);s.setSupportZoom(false);s.setBuiltInZoomControls(false);s.setDisplayZoomControls(false);webView.setWebChromeClient(new WebChromeClient());webView.setWebViewClient(new WebViewClient(){@Override public boolean shouldOverrideUrlLoading(WebView v,WebResourceRequest r){return external(r.getUrl().toString());}@Override public boolean shouldOverrideUrlLoading(WebView v,String u){return external(u);}});if(state==null)webView.loadUrl("file:///android_asset/index.html");else webView.restoreState(state);}
+ private boolean external(String u){if(u.startsWith("file:///android_asset/")||u.startsWith("about:"))return false;if(u.startsWith("https://")||u.startsWith("http://")){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}catch(Exception ignored){}return true;}return true;}
+ @Override protected void onSaveInstanceState(Bundle out){if(webView!=null)webView.saveState(out);super.onSaveInstanceState(out);}
+ @Override public void onBackPressed(){if(webView!=null&&webView.canGoBack())webView.goBack();else super.onBackPressed();}
+ @Override protected void onDestroy(){if(webView!=null){webView.destroy();webView=null;}super.onDestroy();}
 }
