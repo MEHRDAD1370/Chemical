@@ -1,3 +1,20 @@
-plugins { id 'com.android.application' }
-android { namespace 'com.calc.formalin'; compileSdk 35
- defaultConfig { applicationId 'com.calc.formalin'; minSdk 23; targetSdk 35; versionCode 3; versionName '3.0' } }
+plugins{id "com.android.application"}
+def run=(System.getenv("GITHUB_RUN_NUMBER")?:"1") as int
+android{
+ namespace "com.arianjalarang.chemcore"
+ compileSdk 35
+ defaultConfig{
+  applicationId "com.arianjalarang.chemcore"
+  minSdk 24; targetSdk 34
+  versionCode run; versionName "1.0.${run}"
+  buildConfigField "String","REPO","\"${System.getenv('GITHUB_REPOSITORY')?:''}\""
+ }
+ buildFeatures{buildConfig true}
+ signingConfigs{release{
+  storeFile file("release.jks")
+  storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+  keyAlias System.getenv("ANDROID_KEY_ALIAS")
+  keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+ }}
+ buildTypes{release{signingConfig signingConfigs.release}}
+}
