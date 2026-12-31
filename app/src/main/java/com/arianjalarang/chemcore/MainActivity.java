@@ -1,6 +1,6 @@
 package com.arianjalarang.chemcore;
 import android.app.*;import android.content.*;import android.net.*;import android.os.Bundle;import android.webkit.*;
-import org.json.*;import java.io.*;import android.os.Build;import android.graphics.Rect;import com.google.mlkit.vision.common.InputImage;import com.google.mlkit.vision.text.*;import com.google.mlkit.vision.text.latin.TextRecognizerOptions;import android.os.Handler;import android.os.Looper;import android.content.pm.PackageInstaller;import java.net.*;import java.util.Scanner;
+import org.json.*;import java.io.*;import android.os.Build;import android.os.Handler;import android.os.Looper;import android.content.pm.PackageInstaller;import java.net.*;import java.util.Scanner;
 public class MainActivity extends Activity {
  private WebView web; private ConnectivityManager cm; private ConnectivityManager.NetworkCallback cb; private boolean showing;
  @Override protected void onCreate(Bundle b){
@@ -22,8 +22,6 @@ public class MainActivity extends Activity {
  class Bridge {
   @JavascriptInterface public int version(){return BuildConfig.VERSION_CODE;}
   @JavascriptInterface public String notes(){try(Scanner s=new Scanner(getAssets().open("notes.txt"),"UTF-8")){return s.useDelimiter("\\A").next();}catch(Exception e){return "";}}
-  @JavascriptInterface public void recognize(String a,String b){runOnUiThread(()->read(new String[]{a,b},0,new JSONArray()));}
-  @JavascriptInterface public void scan(){runOnUiThread(()->pick());}
   @JavascriptInterface public void checkUpdate(){check(true);}
   @JavascriptInterface public void startUpdate(){runOnUiThread(()->download());}
   @JavascriptInterface public void share(String kind,String text){runOnUiThread(()->{
@@ -106,38 +104,5 @@ public class MainActivity extends Activity {
   else if(st!=PackageInstaller.STATUS_SUCCESS)js("ccProgress(0,'نصب انجام نشد.')");
  }
  @Override public void onBackPressed(){web.evaluateJavascript("window.ccBack?ccBack():false",v->{if(!"true".equals(v))finish();});}
- private Uri shot;
- private void pick(){
-  Intent gallery=new Intent(Intent.ACTION_GET_CONTENT).setType("image/*");
-  Intent chooser=Intent.createChooser(gallery,"عکس برگه شیفت");
-  shot=null;
-  if(Build.VERSION.SDK_INT>=29){
-   shot=getContentResolver().insert(android.provider.MediaStore.Images.Media.EXTERNAL_CONTENT_URI,new ContentValues());
-   chooser.putExtra(Intent.EXTRA_INITIAL_INTENTS,new Intent[]{new Intent(android.provider.MediaStore.ACTION_IMAGE_CAPTURE).putExtra(android.provider.MediaStore.EXTRA_OUTPUT,shot)});
-  }
-  startActivityForResult(chooser,7);
- }
- @Override protected void onActivityResult(int req,int res,Intent d){
-  super.onActivityResult(req,res,d);
-  if(req!=7||res!=RESULT_OK)return;
-  Uri u=d!=null&&d.getData()!=null?d.getData():shot;
-  new Thread(()->{try(InputStream in=getContentResolver().openInputStream(u)){
-   ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[65536];int n;
-   while((n=in.read(buf))>0)out.write(buf,0,n);
-   js("ccCrop('data:image/jpeg;base64,"+android.util.Base64.encodeToString(out.toByteArray(),android.util.Base64.NO_WRAP)+"')");
-  }catch(Throwable e){js("ccScan([])");}}).start();
- }
- private void read(String[] images,int i,JSONArray all){
-  if(i==images.length){js("ccScan("+all+")");return;}
-  try{
-   byte[] b=android.util.Base64.decode(images[i],android.util.Base64.DEFAULT);
-   TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(InputImage.fromBitmap(android.graphics.BitmapFactory.decodeByteArray(b,0,b.length),0))
-   .addOnSuccessListener(t->{JSONArray page=new JSONArray();
-    for(Text.TextBlock k:t.getTextBlocks())for(Text.Line l:k.getLines())for(Text.Element e:l.getElements()){
-     Rect r=e.getBoundingBox();if(r!=null)page.put(new JSONArray().put(e.getText()).put(r.centerX()).put(r.centerY()).put(r.height()));}
-    all.put(page);read(images,i+1,all);})
-   .addOnFailureListener(e->read(images,i+1,all));
-  }catch(Exception e){read(images,i+1,all);}
- }
  @Override protected void onDestroy(){cm.unregisterNetworkCallback(cb);web.destroy();super.onDestroy();}
 }
