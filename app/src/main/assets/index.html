@@ -1599,23 +1599,36 @@ const i=d.querySelector('.reference-figure img');if(!i)return;const split=()=>{c
 document.querySelectorAll('.hotspot-frame,.education-frame').forEach(f=>{f.addEventListener('load',()=>fix(f));let n=0;const t=setInterval(()=>{fix(f);if(++n>20)clearInterval(t)},250)})})()</script>
 <script>(()=>{const A=window.Android;if(!A||!A.scan)return;const o=document.getElementById('ov');
 const btn=document.createElement('button');btn.type='button';btn.className='action';btn.id='scanBtn';btn.textContent='📷 خواندن اعداد از برگه شیفت';btn.onclick=()=>A.scan();document.getElementById('shiftCards').before(btn);
-const parse=T=>{const tok=T.map(([t,x,y,h])=>({t:t.replace(/[Oo]/g,'0').replace(/,/g,'.'),x,y,h}));
-const h=tok.map(k=>k.h).sort((a,b)=>a-b)[tok.length>>1]||20;
-const rows=[];tok.filter(k=>/\d{4}/.test(k.t)).sort((a,b)=>a.y-b.y).forEach(k=>{const near=tok.filter(n=>Math.abs(n.y-k.y)<h*.8&&/^\d+$/.test(n.t)&&Math.abs(n.x-k.x)<h*6).sort((a,b)=>a.x-b.x);const m=near.map(n=>n.t).join('');
-if(/^\d{6,8}$/.test(m)&&!rows.some(r=>Math.abs(r.y-k.y)<h*.8))rows.push({y:k.y,x:Math.max(...near.map(n=>n.x)),mass:m})});
-rows.forEach(r=>{const right=tok.filter(n=>n.x>r.x+h&&Math.abs(n.y-r.y)<h).sort((a,b)=>a.x-b.x);
-const fo=right.filter(n=>/^\d\d(\.\d{1,2})?$/.test(n.t)&&+n.t>=30&&+n.t<=60).pop();r.fo=fo?fo.t:'';
-const s=right.filter(n=>!fo||n.x>fo.x).map(n=>n.t).join('').match(/(\d{1,2})[:;.]?(\d{2})/);r.time=s&&+s[1]<24&&+s[2]<60?s[1].padStart(2,'0')+':'+s[2]:''});return rows};
+const parse=T=>{const tok=T.map(([t,x,y,h])=>({t:t.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/,/g,'.'),x,y,h})).sort((a,b)=>a.y-b.y);
+const h=tok.map(k=>k.h).sort((a,b)=>a-b)[tok.length>>1]||20,G=[];for(const k of tok){const g=G[G.length-1];if(g&&Math.abs(k.y-g.y)<h*.8){g.l.push(k);g.y+=(k.y-g.y)/g.l.length}else G.push({y:k.y,l:[k]})}
+return G.map(g=>{const l=g.l.sort((a,b)=>a.x-b.x);let runs=[],prev;for(const n of l){if(!/^\d+$/.test(n.t)){prev=null;continue}if(prev&&n.x-prev.x<h*6)runs[runs.length-1].push(n);else runs.push([n]);prev=n}
+const m=runs.map(r=>({s:r.map(n=>n.t).join(''),x:r[r.length-1].x})).find(r=>/^\d{6,8}$/.test(r.s));const right=l.filter(n=>!m||n.x>m.x);
+const c=right.filter(n=>/^\d\d(\.\d{1,2})?$/.test(n.t)&&+n.t>=30&&+n.t<=60),fo=c.filter(n=>n.t.includes('.')).pop()||c.find(n=>n.t!=='00');
+const txt=right.filter(n=>!fo||n.x>fo.x).map(n=>n.t).join(' ').replace(/\s*([:;])\s*/g,':'),s=txt.match(fo?/(?:^| )([01]?\d|2[0-3])[:.]([0-5]\d)(?!\d)/:/(?:^| )([01]?\d|2[0-3]):([0-5]\d)(?!\d)/);
+return{y:g.y,mass:m?m.s:'',fo:fo?fo.t:'',time:s?s[1].padStart(2,'0')+':'+s[2]:'',h}}).filter(r=>r.mass||(r.fo&&r.time))};
+const merge=pages=>{const out=[];for(const p of pages)for(const r of parse(p)){const o=out.find(x=>Math.abs(x.y-r.y)<r.h*1.2);if(!o){out.push({...r,doubt:{}});continue}for(const k of ['time','fo','mass']){if(!o[k])o[k]=r[k];else if(r[k]&&r[k]!==o[k])o.doubt[k]=1}}return out.sort((a,b)=>a.y-b.y)};
 const apply=(rows,pick)=>{let prev=0;const list=[];for(const r of rows){const [a,b]=r.time.split(':').map(Number);if(isNaN(b))return 'ساعت همه ردیف‌ها را به شکل 07:00 وارد کنید.';let m=(a*60+b-420+1440)%1440;if(m<prev)m+=1440;prev=m;list.push({...r,m})}
 for(const s of pick){let g=list.filter(r=>r.m>=s*480&&r.m<=(s+1)*480);if(s)g=g.filter(r=>r.m>s*480);const max=s?4:5,from=s*5+(s?1:0);if(!g.length)continue;if(g.length>max)g=[...g.slice(0,max-1),g[g.length-1]];
 if(s){const start=list.find(r=>r.m===s*480),p=data.readings.slice(from-6,from-1);if(start&&!p.some(x=>x.fo!==''&&x.mass!==''))data.readings[from-2]={fo:start.fo,mass:start.mass}}
 for(let i=0;i<max;i++)data.readings[from+i]=g[i]?{fo:g[i].fo,mass:g[i].mass}:{fo:'',mass:''}}
 persist();render();calculate();return ''};
-window.ccScan=T=>{const rows=parse(T);
-o.innerHTML='<h3>بررسی اعداد پیش از ثبت</h3><p>'+(rows.length?'هر عدد را با برگه مقایسه کنید. ردیف اضافه را خالی کنید.':'عددی خوانده نشد. عکس صاف، نزدیک و پرنور بگیرید.')+'</p><table dir="ltr" style="width:100%"><tr><th>Time</th><th>FO %</th><th>Mass</th></tr>'+rows.map(r=>'<tr>'+['time','fo','mass'].map(k=>'<td><input data-k="'+k+'" value="'+r[k]+'" inputmode="'+(k==='time'?'text':'decimal')+'" style="width:100%;box-sizing:border-box'+(r[k]?'':';border:2px solid #e0533d')+'"></td>').join('')+'</tr>').join('')+'</table>'
-+['A','B','C'].map((n,i)=>'<label style="display:inline-block;margin:8px"><input type="checkbox" value="'+i+'" checked> شیفت '+n+'</label>').join('')+'<p id="err"></p>'+(rows.length?'<button id="ok">تایید و ثبت</button>':'')+'<button id="re">عکس دوباره</button><button id="no">انصراف</button>';
-if(!o.open)o.showModal();o.querySelector('#no').onclick=()=>o.close();o.querySelector('#re').onclick=()=>{o.close();A.scan()};
-const ok=o.querySelector('#ok');if(ok)ok.onclick=()=>{const list=[...o.querySelectorAll('tr')].slice(1).map(tr=>Object.fromEntries([...tr.querySelectorAll('input')].map(i=>[i.dataset.k,i.value.trim()]))).filter(r=>r.fo||r.mass);const e=apply(list,[...o.querySelectorAll('[type=checkbox]:checked')].map(c=>+c.value));if(e)o.querySelector('#err').textContent=e;else o.close()}}})()</script>
+window.ccCrop=src=>{const img=new Image();img.onload=()=>{const sides=[['top','بالا'],['bottom','پایین'],['left','چپ'],['right','راست']];
+o.innerHTML='<h3>دور جدول را برش دهید</h3><canvas style="width:100%"></canvas>'+sides.map(([k,l])=>'<label style="display:block">برش از '+l+'<input type="range" min="0" max="45" value="0" data-c="'+k+'" style="width:100%"></label>').join('')+'<button id="go">خواندن اعداد</button><button id="no">انصراف</button>';
+if(!o.open)o.showModal();const c=o.querySelector('canvas'),v=k=>+o.querySelector('[data-c='+k+']').value/100;
+const rect=()=>[img.width*v('left'),img.height*v('top'),img.width*(1-v('left')-v('right')),img.height*(1-v('top')-v('bottom'))];
+const draw=()=>{const [x,y,w,h]=rect();c.width=600;c.height=600*h/w;c.getContext('2d').drawImage(img,x,y,w,h,0,0,c.width,c.height)};o.oninput=draw;draw();
+o.querySelector('#no').onclick=()=>o.close();o.querySelector('#go').onclick=()=>{const [x,y,w,h]=rect(),z=Math.min(2400/Math.max(w,h),3),d=document.createElement('canvas');d.width=w*z;d.height=h*z;const q=d.getContext('2d');q.drawImage(img,x,y,w,h,0,0,d.width,d.height);
+const one=d.toDataURL('image/jpeg',.92).split(',')[1];const px=q.getImageData(0,0,d.width,d.height),a=px.data;for(let i=0;i<a.length;i+=4){const g=(a[i]*.3+a[i+1]*.59+a[i+2]*.11-128)*1.7+128;a[i]=a[i+1]=a[i+2]=g}q.putImageData(px,0,0);
+o.innerHTML='<p>در حال خواندن…</p><button onclick="this.closest(\'dialog\').close()">بستن</button>';o.oninput=null;A.recognize(one,d.toDataURL('image/jpeg',.92).split(',')[1])}};img.src=src};
+const flag=()=>{let prev=0;o.querySelectorAll('tr.r').forEach(tr=>{const get=k=>tr.querySelector('[data-k='+k+']'),m=+get('mass').value,f=+get('fo').value;
+const bad={time:!/^\d{1,2}:\d\d$/.test(get('time').value),fo:!(f>=40&&f<=50),mass:!m||(prev&&(m<=prev||m-prev>100000))};if(m)prev=m;
+for(const k in bad){const i=get(k);i.style.setProperty('border',bad[k]||i.dataset.doubt?'2px solid #e0533d':'1px solid var(--line)','important')}})};
+window.ccScan=pages=>{const rows=merge(pages);
+o.innerHTML='<h3>بررسی اعداد پیش از ثبت</h3><p>'+(rows.length?'خانه‌های قرمز خالی یا مشکوک‌اند. همه اعداد را با برگه مقایسه کنید.':'عددی خوانده نشد. عکس نزدیک‌تر و پرنورتر بگیرید.')+'</p><table dir="ltr" style="width:100%"><tr><th>Time</th><th>FO %</th><th>Mass</th></tr>'+rows.map(r=>'<tr class="r">'+['time','fo','mass'].map(k=>'<td><input data-k="'+k+'" '+(r.doubt[k]?'data-doubt="1" ':'')+'value="'+r[k]+'" inputmode="'+(k==='time'?'text':'decimal')+'" style="width:100%;box-sizing:border-box"></td>').join('')+'</tr>').join('')+'</table><button id="add">افزودن ردیف</button>'
++['A','B','C'].map((n,i)=>'<label style="display:inline-block;margin:8px"><input type="checkbox" value="'+i+'" checked> شیفت '+n+'</label>').join('')+'<p id="err"></p><button id="ok">تایید و ثبت</button><button id="re">عکس دوباره</button><button id="no">انصراف</button>';
+if(!o.open)o.showModal();o.oninput=e=>{delete e.target.dataset.doubt;flag()};flag();o.querySelector('#no').onclick=()=>o.close();o.querySelector('#re').onclick=()=>{o.close();A.scan()};
+o.querySelector('#add').onclick=()=>{const t=o.querySelector('table'),tr=t.insertRow();tr.className='r';tr.innerHTML=['time','fo','mass'].map(k=>'<td><input data-k="'+k+'" style="width:100%;box-sizing:border-box"></td>').join('');flag()};
+o.querySelector('#ok').onclick=()=>{const list=[...o.querySelectorAll('tr.r')].map(tr=>Object.fromEntries([...tr.querySelectorAll('input')].map(i=>[i.dataset.k,i.value.trim()]))).filter(r=>r.fo||r.mass);if(!list.length)return;const e=apply(list,[...o.querySelectorAll('[type=checkbox]:checked')].map(c=>+c.value));if(e)o.querySelector('#err').textContent=e;else o.close()}}})()</script>
 <style>#stockPage .day{border:1px solid var(--line);border-radius:14px;padding:10px;margin:10px 0}#stockPage .g{display:grid;grid-template-columns:1fr 1fr;gap:8px}#stockPage label{display:grid;gap:4px}#stockPage input,#stockPage select{width:100%;box-sizing:border-box}
 #stockPage .bar{height:8px;border-radius:5px;background:var(--line);margin-top:4px}#stockPage .bar i{display:block;height:100%;border-radius:5px;background:var(--blue)}#stockPage .low{border:2px solid #e0533d}body[data-theme] #stockPage .bar{background:var(--line)!important}body[data-theme] #stockPage .bar i{background:var(--blue)!important}body[data-theme] #stockPage .low .bar i{background:#e0533d!important}</style>
 <script>(()=>{const KEY='cc_stock',page=document.createElement('section');page.id='stockPage';page.className='calc-page';page.hidden=true;document.querySelector('main').append(page);

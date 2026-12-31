@@ -22,6 +22,7 @@ public class MainActivity extends Activity {
  class Bridge {
   @JavascriptInterface public int version(){return BuildConfig.VERSION_CODE;}
   @JavascriptInterface public String notes(){try(Scanner s=new Scanner(getAssets().open("notes.txt"),"UTF-8")){return s.useDelimiter("\\A").next();}catch(Exception e){return "";}}
+  @JavascriptInterface public void recognize(String a,String b){runOnUiThread(()->read(new String[]{a,b},0,new JSONArray()));}
   @JavascriptInterface public void scan(){runOnUiThread(()->pick());}
   @JavascriptInterface public void checkUpdate(){check(true);}
   @JavascriptInterface public void startUpdate(){runOnUiThread(()->download());}
@@ -120,14 +121,23 @@ public class MainActivity extends Activity {
   super.onActivityResult(req,res,d);
   if(req!=7||res!=RESULT_OK)return;
   Uri u=d!=null&&d.getData()!=null?d.getData():shot;
+  new Thread(()->{try(InputStream in=getContentResolver().openInputStream(u)){
+   ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] buf=new byte[65536];int n;
+   while((n=in.read(buf))>0)out.write(buf,0,n);
+   js("ccCrop('data:image/jpeg;base64,"+android.util.Base64.encodeToString(out.toByteArray(),android.util.Base64.NO_WRAP)+"')");
+  }catch(Throwable e){js("ccScan([])");}}).start();
+ }
+ private void read(String[] images,int i,JSONArray all){
+  if(i==images.length){js("ccScan("+all+")");return;}
   try{
-   TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(InputImage.fromFilePath(this,u))
-   .addOnSuccessListener(t->{JSONArray out=new JSONArray();
-    for(Text.TextBlock b:t.getTextBlocks())for(Text.Line l:b.getLines())for(Text.Element e:l.getElements()){
-     Rect r=e.getBoundingBox();if(r!=null)out.put(new JSONArray().put(e.getText()).put(r.centerX()).put(r.centerY()).put(r.height()));}
-    js("ccScan("+out+")");})
-   .addOnFailureListener(e->js("ccScan([])"));
-  }catch(Exception e){js("ccScan([])");}
+   byte[] b=android.util.Base64.decode(images[i],android.util.Base64.DEFAULT);
+   TextRecognition.getClient(TextRecognizerOptions.DEFAULT_OPTIONS).process(InputImage.fromBitmap(android.graphics.BitmapFactory.decodeByteArray(b,0,b.length),0))
+   .addOnSuccessListener(t->{JSONArray page=new JSONArray();
+    for(Text.TextBlock k:t.getTextBlocks())for(Text.Line l:k.getLines())for(Text.Element e:l.getElements()){
+     Rect r=e.getBoundingBox();if(r!=null)page.put(new JSONArray().put(e.getText()).put(r.centerX()).put(r.centerY()).put(r.height()));}
+    all.put(page);read(images,i+1,all);})
+   .addOnFailureListener(e->read(images,i+1,all));
+  }catch(Exception e){read(images,i+1,all);}
  }
  @Override protected void onDestroy(){cm.unregisterNetworkCallback(cb);web.destroy();super.onDestroy();}
 }
