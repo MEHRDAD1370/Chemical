@@ -1,6 +1,6 @@
 package com.arianjalarang.chemcore;
 import android.app.*;import android.content.*;import android.net.*;import android.os.Bundle;import android.webkit.*;
-import org.json.*;import java.io.*;import android.os.Build;import android.content.pm.PackageInstaller;import java.net.*;import java.util.Scanner;
+import org.json.*;import java.io.*;import android.os.Build;import android.os.Handler;import android.os.Looper;import android.content.pm.PackageInstaller;import java.net.*;import java.util.Scanner;
 public class MainActivity extends Activity {
  private WebView web; private ConnectivityManager cm; private ConnectivityManager.NetworkCallback cb; private boolean showing;
  @Override protected void onCreate(Bundle b){
@@ -41,6 +41,19 @@ public class MainActivity extends Activity {
  }
  @Override public void onConfigurationChanged(android.content.res.Configuration c){super.onConfigurationChanged(c);web.evaluateJavascript("window.chemTheme&&chemTheme()",null);}
  private void open(String u){try{startActivity(new Intent(Intent.ACTION_VIEW,Uri.parse(u)));}catch(Exception ignored){}}
+ private volatile String seen="";
+ private final Handler timer=new Handler(Looper.getMainLooper());
+ private final Runnable poll=new Runnable(){@Override public void run(){new Thread(()->peek()).start();timer.postDelayed(this,60000);}};
+ @Override protected void onResume(){super.onResume();timer.removeCallbacks(poll);timer.postDelayed(poll,5000);}
+ @Override protected void onPause(){timer.removeCallbacks(poll);super.onPause();}
+ // Redirect of releases/latest is read instead of the API, which allows only 60 requests an hour.
+ private void peek(){try{
+  HttpURLConnection c=(HttpURLConnection)new URL("https://github.com/MEHRDAD1370/Chemical/releases/latest").openConnection();
+  c.setInstanceFollowRedirects(false);c.setRequestMethod("HEAD");c.setConnectTimeout(10000);c.setReadTimeout(10000);
+  String loc=c.getHeaderField("Location");c.disconnect();if(loc==null)return;
+  java.util.regex.Matcher m=java.util.regex.Pattern.compile("/tag/[^/]*?(\\d+)$").matcher(loc);
+  if(m.find()&&Integer.parseInt(m.group(1))>BuildConfig.VERSION_CODE&&!loc.endsWith("/"+seen))check(false);
+ }catch(Exception ignored){}}
  private volatile String apk; private volatile boolean busy;
  private void js(String code){runOnUiThread(()->web.evaluateJavascript(code,null));}
  private void check(boolean manual){new Thread(()->{try{
@@ -54,7 +67,13 @@ public class MainActivity extends Activity {
   JSONArray a=j.getJSONArray("assets");
   for(int i=0;i<a.length();i++){String u=a.getJSONObject(i).getString("browser_download_url");if(u.endsWith(".apk"))apk=u;}
   if(apk==null&&manual)js("ccStatus('فایل APK در Release نیست')");
-  if(apk!=null&&!busy)js((manual?"document.getElementById('ccSheet').close();":"")+"window.ccUpdate&&ccUpdate("+JSONObject.quote(tag)+","+JSONObject.quote(j.optString("body",""))+")");
+  if(apk!=null&&!busy){
+   String call="ccUpdate("+JSONObject.quote(tag)+","+JSONObject.quote(j.optString("body",""))+")";
+   runOnUiThread(()->{
+    if(manual)web.evaluateJavascript("document.getElementById('ccSheet').close();"+call,null);
+    else if(!tag.equals(seen))web.evaluateJavascript("window.ccUpdate&&!document.querySelector('dialog[open]')?(window."+call+",1):0",v->{if("1".equals(v))seen=tag;});
+   });
+  }
  }catch(Exception e){if(manual)js("ccStatus('بررسی ناموفق بود؛ اینترنت را بررسی کنید')");}}).start();}
  private void download(){
   if(Build.VERSION.SDK_INT>=26&&!getPackageManager().canRequestPackageInstalls()){
