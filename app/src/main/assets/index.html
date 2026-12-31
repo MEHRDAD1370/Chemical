@@ -369,7 +369,7 @@ body[data-theme] main h3:not(#homePage *){color:var(--h3)!important;font-size:17
 .bottomnav .ufc-menu-wrap{position:static!important}
 .bottomnav .ufc-submenu:not([hidden]){position:absolute!important;left:8px!important;right:8px!important;bottom:calc(100% + 8px)!important;top:auto!important;width:auto!important;max-width:none!important;max-height:none!important;overflow:visible!important;transform:none!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;padding:8px}
 .bottomnav .ufc-submenu .ufc-subitem{width:100%!important;min-width:0!important}
-</style><style>#brand{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 120px);padding:0!important;margin:0!important}header .head-tools{right:auto!important;left:10px!important}</style><style>@media(max-width:360px){#brand h1{font-size:19px!important}#brand p{font-size:8px!important}#brand img{width:32px!important;height:32px!important}}</style></head>
+</style><style>#brand{position:absolute!important;left:50%!important;top:50%!important;transform:translate(-50%,-50%);width:max-content;max-width:calc(100% - 120px);padding:0!important;margin:0!important}header .head-tools{right:auto!important;left:10px!important}</style><style>@media(max-width:360px){#brand h1{font-size:19px!important}#brand p{font-size:8px!important}#brand img{width:32px!important;height:32px!important}}</style><style>input::placeholder{font-size:11px!important;opacity:.75}@media(max-width:480px){#impregnationPage .form-grid{grid-template-columns:1fr!important}}</style></head>
 <body>
 
 <header>
@@ -515,13 +515,13 @@ body[data-theme] main h3:not(#homePage *){color:var(--h3)!important;font-size:17
  <div class="glue-panel" id="imp-end" role="tabpanel">
   <div class="imp-guide"><b>روش نمونه‌برداری:</b> چهار نمونه 100 سانتی‌متر مربعی از کاغذ، دو نمونه از سمت چپ و دو نمونه از سمت راست، برش داده و با ترازوی دقیق توزین شوند. برای تبدیل وزن نمونه 100 سانتی‌متر مربعی به گرماژ g/m²، وزن بر حسب گرم در 100 ضرب می‌شود.</div>
   <div class="form-section"><h3>1. گرماژ کاغذ در سمت چپ و راست</h3><div class="form-grid">
-   <label>وزن نمونه چپ شماره 1 (g)<input id="impLeft1" type="number" step="any" placeholder="وزن بر حسب گرم"></label>
-   <label>وزن نمونه چپ شماره 2 (g)<input id="impLeft2" type="number" step="any" placeholder="وزن بر حسب گرم"></label>
-   <label>وزن نمونه راست شماره 1 (g)<input id="impRight1" type="number" step="any" placeholder="وزن بر حسب گرم"></label>
-   <label>وزن نمونه راست شماره 2 (g)<input id="impRight2" type="number" step="any" placeholder="وزن بر حسب گرم"></label>
+   <label>وزن نمونه چپ شماره 1 (g)<input id="impLeft1" type="number" step="any" placeholder="گرم"></label>
+   <label>وزن نمونه چپ شماره 2 (g)<input id="impLeft2" type="number" step="any" placeholder="گرم"></label>
+   <label>وزن نمونه راست شماره 1 (g)<input id="impRight1" type="number" step="any" placeholder="گرم"></label>
+   <label>وزن نمونه راست شماره 2 (g)<input id="impRight2" type="number" step="any" placeholder="گرم"></label>
   </div><div class="glue-results" id="impSideResults"><div class="glue-result"><span>گرماژ سمت چپ</span><strong id="impLeftGsm">— g/m²</strong></div><div class="glue-result"><span>گرماژ سمت راست</span><strong id="impRightGsm">— g/m²</strong></div><div class="glue-result"><span>میانگین گرماژ دو سمت</span><strong id="impBaseAvg">— g/m²</strong></div></div></div>
   <div class="form-section"><h3>2. محاسبه رزین خشک UF و MF</h3><div class="form-grid">
-   <label>وزن کاغذ خام مصرفی (g/m²)<input id="impRawGsm" type="number" step="any" placeholder="وزن واقعی کاغذ خام را وارد کنید"></label>
+   <label>وزن کاغذ خام مصرفی (g/m²)<input id="impRawGsm" type="number" step="any" placeholder="وزن کاغذ خام"></label>
    <label>گرماژ کاغذ پس از کوتینگ UF (g/m²)<input id="impUfGsm" type="number" step="any" placeholder="مثال: 146"></label>
    <label>گرماژ نهایی کاغذ پس از کوتینگ UF و MF (g/m²)<input id="impFinalGsm" type="number" step="any" placeholder="مثال: 187"></label>
   </div><div class="glue-results">
@@ -1597,8 +1597,8 @@ const fix=f=>{const d=f.contentDocument;if(!d||!d.body||!d.body.children.length|
 s.textContent='#xIn{display:block!important;margin:10px auto!important;width:60%!important;box-sizing:border-box;text-align:center}#xRange,.range-scale{width:82%!important;margin-inline:auto!important;box-sizing:border-box}#xRange{display:block;zoom:.85}.navinner{flex-wrap:wrap!important;justify-content:center;overflow:visible!important}section>*:first-child p{color:#fff!important;opacity:1!important}.trays{display:grid;gap:12px;justify-items:center}.trays div{width:min(100%,200px);background-size:400% 100%;border-radius:10px}';d.head.append(s);
 const i=d.querySelector('.reference-figure img');if(!i)return;const split=()=>{const w=d.createElement('div');w.className='trays';for(let n=0;n<4;n++){const x=d.createElement('div');x.style.aspectRatio=(i.naturalWidth/4)+'/'+i.naturalHeight;x.style.backgroundImage='url("'+i.src+'")';x.style.backgroundPosition=(n*100/3)+'% 0';w.append(x)}i.replaceWith(w)};i.complete&&i.naturalWidth?split():i.onload=split};
 document.querySelectorAll('.hotspot-frame,.education-frame').forEach(f=>{f.addEventListener('load',()=>fix(f));let n=0;const t=setInterval(()=>{fix(f);if(++n>20)clearInterval(t)},250)})})()</script>
-<script>(()=>{const A=window.Android;if(!A||!A.scan)return;const o=document.getElementById('ov');
-const btn=document.createElement('button');btn.type='button';btn.className='action';btn.id='scanBtn';btn.textContent='📷 خواندن اعداد از برگه شیفت';btn.onclick=()=>A.scan();document.getElementById('shiftCards').before(btn);
+<script>(()=>{const A=window.Android&&window.Android.scan?window.Android:{web:1,scan:()=>window.ccPaste()};const o=document.getElementById('ov');
+const btn=document.createElement('button');btn.type='button';btn.className='action';btn.id='scanBtn';btn.textContent='📷 خواندن اعداد از برگه شیفت';btn.onclick=()=>A.scan();document.getElementById('shiftCards').before(btn);btn.hidden=!!A.web;
 const parse=T=>{const tok=T.map(([t,x,y,h])=>({t:t.replace(/[Oo]/g,'0').replace(/[Il|]/g,'1').replace(/,/g,'.'),x,y,h})).sort((a,b)=>a.y-b.y);
 const h=tok.map(k=>k.h).sort((a,b)=>a-b)[tok.length>>1]||20,G=[];for(const k of tok){const g=G[G.length-1];if(g&&Math.abs(k.y-g.y)<h*.8){g.l.push(k);g.y+=(k.y-g.y)/g.l.length}else G.push({y:k.y,l:[k]})}
 return G.map(g=>{const l=g.l.sort((a,b)=>a.x-b.x);let runs=[],prev;for(const n of l){if(!/^\d+$/.test(n.t)){prev=null;continue}if(prev&&n.x-prev.x<h*6)runs[runs.length-1].push(n);else runs.push([n]);prev=n}
@@ -1655,4 +1655,12 @@ const prev=window.showPage;window.showPage=id=>{prev(id);page.hidden=id!=='stock
 d.querySelectorAll('.printbtn').forEach(e=>e.remove());
 d.addEventListener('click',e=>{const a=e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();e.stopPropagation();const t=d.getElementById(a.getAttribute('href').slice(1));if(t)scrollTo({top:scrollY+f.getBoundingClientRect().top+t.getBoundingClientRect().top-80,behavior:'smooth'})},true)};
 f.addEventListener('load',fix);let n=0;const i=setInterval(()=>{fix();if(++n>20)clearInterval(i)},250)})()</script>
+<script>(()=>{const o=document.getElementById('ov'),b=document.createElement('button');b.type='button';b.className='action';b.id='pasteBtn';b.textContent='📋 ورود از متن Google Lens';document.getElementById('shiftCards').before(b);
+const read=s=>{s=s.replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776).replace(/٫/g,'.');const take=re=>{const out=[];s=s.replace(re,m=>{out.push(m);return ' | '});return out};
+const time=take(/(?<!\d)([01]?\d|2[0-3]) ?: ?[0-5]\d(?!\d)/g).map(t=>t.replace(/ /g,'').padStart(5,'0')),mass=take(/(?<![\d.])\d{4} ?\d{3}(?![\d.])/g).map(m=>m.replace(' ','')),fo=take(/(?<![\d.\-])(?:[34]\d\.\d{1,2}|4\d(?![\d.\-]))/g);return{time,mass,fo}};
+window.ccPaste=()=>{o.oninput=null;o.innerHTML='<h3>ورود از Google Lens</h3><p>۱. عکس برگه را در Google Lens باز کنید. ۲. متن ستون‌های ساعت، درصد و Mass را انتخاب و کپی کنید. ۳. اینجا بچسبانید.</p><textarea rows="8" dir="ltr"></textarea><p></p><button id="go">استخراج اعداد</button><button id="no">انصراف</button>'.replace(/[۰-۹]/g,d=>d.charCodeAt(0)-1776);
+if(!o.open)o.showModal();o.querySelector('#no').onclick=()=>o.close();o.querySelector('#go').onclick=()=>{const r=read(o.querySelector('textarea').value),n=Math.max(r.time.length,r.fo.length,r.mass.length);
+if(!n){o.querySelector('p+textarea+p').textContent='عددی پیدا نشد. متن کپی‌شده را بررسی کنید.';return}
+const T=[];for(let i=0;i<n;i++){const y=i*100;if(r.mass[i])T.push([r.mass[i],100,y,20]);if(r.fo[i])T.push([r.fo[i],800,y,20]);if(r.time[i])T.push([r.time[i],900,y,20])}
+ccScan([T]);if(new Set([r.time.length,r.fo.length,r.mass.length]).size>1)o.querySelector('#err').textContent='تعداد خوانده‌شده برابر نیست (ساعت '+r.time.length+'، درصد '+r.fo.length+'، Mass '+r.mass.length+'). ردیف‌ها ممکن است جابه‌جا شده باشند.'}};b.onclick=ccPaste})()</script>
 </body></html>
