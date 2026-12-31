@@ -1,26 +1,32 @@
-name: Build ChemCore APK
+name: Build APK
 on:
-  workflow_dispatch:
   push:
     branches: [main, master]
+  workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 jobs:
   build:
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
+        with: {distribution: temurin, java-version: 17}
       - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.9'
-      - name: Build debug APK
-        run: gradle --no-daemon assembleDebug
-      - uses: actions/upload-artifact@v4
-        with:
-          name: ChemCore-Android-APK
-          path: app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+        with: {gradle-version: "8.9"}
+      - name: Restore keystore
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: echo "$KS" | base64 -d > app/release.jks
+      - run: cp RELEASE_NOTES.md app/src/main/assets/notes.txt
+      - run: gradle :app:assembleRelease
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/release/app-release.apk ChemCore.apk
+          gh release create "v$GITHUB_RUN_NUMBER" ChemCore.apk --title "ChemCore 1.0.$GITHUB_RUN_NUMBER" --latest --notes-file RELEASE_NOTES.md
